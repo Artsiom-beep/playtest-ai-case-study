@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 960" role="img" aria-label="Diagram: from the checkpoint, falling into acid brings the player back in 3 seconds, but stepping off the edge means falling 36.6 kilometres in 60 seconds" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1200" height="960" fill="#00525c"/>
+<path d="M0 640Q180 560 330 640T700 620T1200 650V960H0Z" fill="#0a6470"/>
+<path d="M0 330H250V395H430V330H620V372H730V412H815L790 470L720 505L690 590L600 640L520 770L430 700L330 790L250 690L140 740L0 640Z" fill="#8a4a36"/>
+<path d="M0 640L140 740L250 690L330 790L430 700L520 770L600 640L690 590L720 505L790 470L815 412H760L700 470L560 520L420 610L260 580L120 640L0 560Z" fill="#5e2f25"/>
+<path d="M0 330H250V346H0ZM430 330H620V346H430ZM620 372H730V386H620ZM730 412H815L809 426H730Z" fill="#e8b49b"/>
+<path d="M250 352H430V395H250Z" fill="#b6d43c"/><path d="M250 352H430V362H250Z" fill="#dcef82"/>
+<path d="M520 330V215" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M523 218L590 240L523 264Z" fill="#fff"/>
+<g fill="none" stroke-width="6" stroke-linecap="round"><path d="M500 300Q420 180 345 325" stroke="#dcef82"/><path d="M335 330Q300 110 505 196" stroke="#dcef82" stroke-dasharray="2 15"/><path d="M548 312L640 350L745 390L820 396Q905 405 925 500" stroke="#fff" stroke-dasharray="2 15"/></g>
+<path d="M488 182L512 199L484 211Z" fill="#dcef82"/>
+<g stroke="#ff9a7a" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M930 590V680M930 602L886 548M930 602L976 545M930 680L900 730L922 775M930 680L948 738L940 792"/></g><circle cx="930" cy="556" r="23" fill="#ff9a7a"/>
+<path d="M930 822V915" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M906 902H954L930 940Z" fill="#fff"/>
+<g fill="#fff" font-size="31"><text x="608" y="238">Checkpoint</text><text x="40" y="70" fill="#dcef82">Into the acid: dies, back in 3 s</text><text x="800" y="355">Off the edge:</text>
+<text x="1010" y="545">1 s</text><text x="1010" y="660">10 s</text><text x="1010" y="775">60 s</text></g>
+<g fill="#fff" font-size="42" font-weight="700"><text x="1010" y="590">20 m</text><text x="1010" y="705">1.1 km</text><text x="1010" y="820" fill="#ff9a7a">36.6 km</text></g>
+<text x="40" y="925" font-size="26" fill="#cfe5e6">Schematic, not to scale. Measured in one run with one player.</text>
+</svg>

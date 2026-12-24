@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlaytestAI on strangers' games</title>
+<meta name="description" content="Playtesting bots for Unity, tried blind on two games made by other people: what they found, what they missed, and the false alarms.">
+<link rel="canonical" href="https://artsiom-beep.github.io/playtest-ai-case-study/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="I tested my playtesting bots on two games I did not make">
+<meta property="og:description" content="Playtesting bots for Unity, tried blind on two games made by other people: what they found, what they missed, and the false alarms.">
+<meta property="og:url" content="https://artsiom-beep.github.io/playtest-ai-case-study/">
+<meta property="og:image" content="https://artsiom-beep.github.io/playtest-ai-case-study/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2300525c'/%3E%3Cpath d='M8 3v8M4.500 8 8 12l3.500-4' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#14211f,#e6efed);--soft:light-dark(#4b5b59,#a3b5b2);--line:light-dark(#cdd8d6,#2b3d3f);--teal:#00525c;--hit:light-dark(#00707d,#4fc3cf);--red:light-dark(#c23a1c,#ff8a68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4.5vw,68px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+.top{background:var(--teal);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.top>div{padding:clamp(32px,5vw,72px) max(5vw,16px)}.top figure{margin:0}
+.top figure{display:grid;align-items:center}.top img{display:block;width:100%;height:auto}
+h1{font-size:clamp(32px,4.2vw,50px);line-height:1.06;margin:0 0 20px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.12;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-size:19px;margin:0 0 4px}p{margin:0 0 14px;max-width:68ch}a{color:inherit;text-underline-offset:3px}
+section+section{border-top:1px solid var(--line)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;margin-top:28px}
+.score{font-size:clamp(44px,6vw,72px);font-weight:700;line-height:1;letter-spacing:-.03em;margin-bottom:10px}
+.cells{display:flex;gap:6px;margin:14px 0}.cells i{flex:1;max-width:64px;height:22px;border:2px solid var(--hit)}.cells .y{background:var(--hit)}
+ol{padding-left:22px;max-width:72ch}li{margin-bottom:8px}ul{padding-left:20px;max-width:72ch}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:22px 0 8px}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:600;font-size:14px}
+td:last-child{font-weight:600}.y{color:var(--hit)}.n{color:var(--red)}
+.miss{background:light-dark(#fbeee9,#2a1712)}.big{color:var(--red)}
+.note,footer{color:var(--soft);font-size:15px}code{font-size:.92em;overflow-wrap:anywhere}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}.top figure{order:-1}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>I tested my playtesting bots on two games I did not make</h1>
+    <p>PlaytestAI sends bots through a Unity game and looks for bugs in what they record. On my own test level it scores well, but I planted those bugs. So I tried it blind on strangers' games.</p>
+    <p><strong>It found 4 of the 8 suspected bugs on the sealed lists, and 3 problems that were not on them.</strong> It also raised many false alarms, and recorded one serious bug without telling anyone.</p>
+    <p><a href="https://github.com/Artsiom-beep/playtest-ai">Code on GitHub</a> · <a href="https://github.com/Artsiom-beep/playtest-ai#on-a-strangers-game">The same tests in the project README</a></p>
+  </div>
+  <figure><img src="endless-fall.svg" alt="Diagram: falling into acid brings the player back to the checkpoint in 3 seconds; stepping off the edge means falling 36.6 kilometres in 60 seconds"></figure>
+</header>
+
+<section class="band"><div class="in">
+  <h2>How the test was kept blind</h2>
+  <ol>
+    <li>One AI session read each game's code and files, and sealed a list of suspected bugs.</li>
+    <li>A second session, which had not seen the list, connected the bots and froze its rules.</li>
+    <li>16 bots at a time played the final runs, on random seeds that had not been used for tuning.</li>
+    <li>The findings were written down, and only then was the list opened.</li>
+    <li>The first session checked the main numbers against the raw recordings.</li>
+  </ol>
+  <p class="note">The sealed lists are suspicions from reading code, not confirmed bugs. For Game A, the setup notes came from the author of the list and suggested the rules behind three of the four hits.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>The result depended on the game</h2>
+  <div class="two">
+    <div><h3>Game A</h3><div class="score">4 of 6</div><div class="cells" aria-hidden="true"><i class="y"></i><i class="y"></i><i class="y"></i><i class="y"></i><i></i><i></i></div>
+    <p>A small open-source adventure on two planets. 10 final runs of 120 seconds.</p></div>
+    <div><h3>Game B</h3><div class="score">0 of 2</div><div class="cells" aria-hidden="true"><i></i><i></i></div>
+    <p>A published Unity teaching project, with two large levels. 10 mixed final runs of 120 seconds and 35 runs of 90 seconds aimed at doors.</p></div>
+  </div>
+  <table class="stack">
+    <thead><tr><th>Problem</th><th>Evidence from the runs</th><th>Found blind?</th></tr></thead>
+    <tbody>
+    <tr><td>Game A: berries, the ship and a character can be used from far away</td><td>From over 6.5 m in 9 of 10 runs, 887 m at most</td><td class="y">Yes, on the list</td></tr>
+    <tr><td>Game A: the shadow barrier stops nobody</td><td>5 of 5 runs</td><td class="y">Yes, on the list</td></tr>
+    <tr><td>Game A: the ship is repaired with too few star seeds</td><td>4 repairs in 5 runs</td><td class="y">Yes, on the list</td></tr>
+    <tr><td>Game A: the village can be reached without the bridge</td><td>3 of 5 runs</td><td class="y">Yes, on the list</td></tr>
+    <tr><td>Game A: the boulder puzzle solves itself after 4.4 seconds</td><td>5 of 5 runs, nearest bot over 800 m away</td><td class="y">Yes, new</td></tr>
+    <tr><td>Game B: a lift works only once (may be intended)</td><td>8 of 11 presses ignored, in 3 of 5 runs</td><td class="y">Yes, new</td></tr>
+    <tr><td>Game B: an enemy is given a destination while off its walkable area</td><td>20 script errors in 1 of 5 runs, cause unknown</td><td class="y">Yes, new</td></tr>
+    <tr><td>Game A: the shadow bog does nothing</td><td>8 to 12 bots per run crossed it unharmed</td><td class="n">No, missed</td></tr>
+    <tr><td>Game A: one star seed can be taken without its puzzle</td><td>Visible in the data, not reported</td><td class="n">No, missed</td></tr>
+    <tr><td>Game B: some plants have no collision</td><td>28 active colliders without a shape in Level 2</td><td class="n">No, missed</td></tr>
+    <tr><td>Game B: the player may be able to die twice</td><td>Weak suspicion</td><td class="n">No, not tested</td></tr>
+    <tr><td>Game B: no kill zone under the island</td><td>336 falls in 5 runs</td><td class="n">No, seen after opening the list</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Two bots in Game A also got wedged in tree crowns until they gave up. The project README mentions them as a further find. They are not counted here, because this does not prove there is no way out.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>The edge with nothing under it</h2>
+  <p>In Level 2 of Game B, bots stepped off the island and fell forever. To rule out a side effect of the bots, I had this repeated in the original scene with one player and no PlaytestAI objects. A script steered her through the game's own input.</p>
+  <div class="two">
+    <div><h3>Off the edge</h3><div class="score big">36.6 km</div><p>How far she fell in 60 seconds. Her health stayed full, and the game never counted her as dead or brought her back. The edge is about 4 seconds on foot from a checkpoint.</p></div>
+    <div><h3>Into acid, as a control</h3><div class="score">3 s</div><p>She died and was back at the checkpoint within 3 seconds. Death and respawn work in this scene; nothing triggers them below this edge.</p></div>
+  </div>
+  <p class="note">One automatic run at one place on the edge. No person has tried it by hand yet.</p>
+</div></section>
+
+<section class="band miss"><div class="in">
+  <h2>What went wrong</h2>
+  <div class="two">
+    <div><div class="score big">39 of 41</div><p>findings in the mixed final runs of Game B were judged false. Most were bots pushing against shut doors, standing in corners, or walking off the edges of rocks.</p></div>
+    <ul>
+      <li><strong>At first the tool was useless in Game B.</strong> Bots fell through floors or stood on the scenery, and all 26 to 73 findings per run were false. The setup was fixed before the blind runs.</li>
+      <li><strong>The endless fall was in the data all along.</strong> The tool recorded it but did not show it, and the AI agent did not look.</li>
+      <li><strong>Things that fail to happen are hard to notice.</strong> Bots crossed the harmless bog, but nobody had written a rule that it should hurt them.</li>
+      <li><strong>The sealed list had an error too.</strong> It said Level 1 had no broken colliders. The second session counted 15.</li>
+      <li><strong>Game A had false alarms as well.</strong> Three were reports of stuck bots. Many weak physics warnings were never reviewed one by one.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>What changed in the tool</h2>
+  <ul>
+    <li>It now lists expected events that never happened, which exposes problems like the bog.</li>
+    <li>It reports colliders that have no shape.</li>
+    <li>A game can say when a character is not under control, so a death animation is not mistaken for a hole in the floor.</li>
+    <li>On new seeds of Game B, findings per run fell from 2.0 to 1.0 in Level 1 and from 6.2 to 4.6 in Level 2. The rest were still reports of stuck bots.</li>
+    <li>Bots with a goal now give up when they get nowhere for 6 seconds. One false alarm at a shut door, seen in 7 of 10 runs before, did not appear in 10 later runs.</li>
+  </ul>
+  <p class="note">These improvements were measured on the same game that prompted them, so they do not show how the tool will do on a third one.</p>
+</div></section>
+
+<footer class="band"><div class="in">
+  <p>AI agents wrote the code, ran the tests and drafted this page. I chose the direction and approved the downloads and test runs.</p>
+  <p><a href="https://github.com/Artsiom-beep">Artsiom-beep on GitHub</a></p>
+  <p>Tested on 23 and 24 December 2026. The games are not named because their authors have not been told about the findings yet.</p>
+</div></footer>
+</body>
+</html>
